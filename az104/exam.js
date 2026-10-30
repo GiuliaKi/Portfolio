@@ -157,8 +157,6 @@
             }
             units[unitIndex.get(q.group)].push(q.id);
         }
-        shuffle(units);
-
         const isCaseStudy = (unit) => {
             const first = byId.get(unit[0]).stem.map((b) => b.p || "").join(" ");
             return unit.length >= CASE_STUDY_MIN_SIZE || /case study/i.test(first);
@@ -166,20 +164,31 @@
 
         // Nei test per argomento il limite di un case study ridurrebbe troppo le domande disponibili.
         const limitCaseStudies = mode.type === "full";
-        const picked = [];
-        let count = 0;
-        let hasCaseStudy = false;
-        for (const unit of units) {
-            if (count === mode.size) break;
-            if (count + unit.length > mode.size) continue;
-            if (limitCaseStudies && isCaseStudy(unit)) {
-                if (hasCaseStudy) continue;
-                hasCaseStudy = true;
+        const pickOnce = () => {
+            shuffle(units);
+            const picked = [];
+            let count = 0;
+            let hasCaseStudy = false;
+            for (const unit of units) {
+                if (count === mode.size) break;
+                if (count + unit.length > mode.size) continue;
+                if (limitCaseStudies && isCaseStudy(unit)) {
+                    if (hasCaseStudy) continue;
+                    hasCaseStudy = true;
+                }
+                picked.push(unit);
+                count += unit.length;
             }
-            picked.push(unit);
-            count += unit.length;
+            return picked.flat();
+        };
+
+        // Con pochi gruppi disponibili un ordine casuale può non arrivare esattamente a mode.size.
+        let best = [];
+        for (let attempt = 0; attempt < 50 && best.length < mode.size; attempt++) {
+            const ids = pickOnce();
+            if (ids.length > best.length) best = ids;
         }
-        return picked.flat();
+        return best;
     }
 
     function startExam(mode) {
