@@ -3,8 +3,8 @@
 
     const FULL_MODE = { type: "full", size: 90, minutes: 90 };
     const DOMAIN_FORMATS = {
-        short: { size: 30, minutes: 30 },
-        long: { size: 60, minutes: 60 },
+        short: { size: 15, minutes: 20 },
+        long: { size: 30, minutes: 40 },
     };
     const SCORE_MIN = 100;
     const SCORE_MAX = 900;
@@ -475,16 +475,12 @@
         long.disabled = pool < DOMAIN_FORMATS.long.size;
         if (long.disabled && long.checked) $("format-short").checked = true;
         $("format-note").hidden = !long.disabled;
-        $("format-note").textContent = `Per questo dominio ci sono solo ${pool} domande: disponibile il formato da 30.`;
+        $("format-note").textContent = `Per questo dominio ci sono solo ${pool} domande: disponibile il formato da ${DOMAIN_FORMATS.short.size}.`;
     }
 
     function renderHome() {
         show("view-home");
-        const count = (kind) => bank.questions.filter((q) => q.src === kind).length;
-        $("bank-info").textContent =
-            `Banca domande: ${bank.questions.length} domande (${count("test")} dai test pratici, ${count("book")} dal libro di testo).`;
-        const quotas = domainQuotas(FULL_MODE.size);
-        $("quota-info").textContent = DOMAIN_ORDER.map((d) => `${d.slice(1)}.0: ${quotas[d]}`).join(" \u00b7 ");
+        $("bank-info").textContent = `Banca domande: ${bank.questions.length} domande.`;
 
         const saved = loadJson(CURRENT_KEY, null);
         $("resume-box").hidden = !saved;
