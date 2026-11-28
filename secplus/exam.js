@@ -13,6 +13,7 @@
     const HISTORY_KEY = "secplus.history.v1";
     const DOMAIN_HISTORY_KEY = "secplus.history.domain.v1";
     const CURRENT_KEY = "secplus.current.v1";
+    const GOOD_JOB_IMG = "secplus/img/good-job.jpg";
 
     const DOMAINS = {
         d1: "1.0 Concetti generali di sicurezza",
@@ -553,6 +554,25 @@
             .replace(/[^\x09\x0A\x0D\x20-\x7E\u00A1-\u00FF]/g, "?");
     }
 
+    function loadJpeg(src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const c = document.createElement("canvas");
+                    c.width = img.naturalWidth;
+                    c.height = img.naturalHeight;
+                    c.getContext("2d").drawImage(img, 0, 0);
+                    resolve({ data: c.toDataURL("image/jpeg", 0.9), w: c.width, h: c.height });
+                } catch (e) {
+                    resolve(null);
+                }
+            };
+            img.onerror = () => resolve(null);
+            img.src = src;
+        });
+    }
+
     async function downloadPdf() {
         if (!window.jspdf || !lastResult) {
             window.alert("Generazione PDF non disponibile (libreria non caricata).");
@@ -562,14 +582,37 @@
         btn.disabled = true;
         btn.textContent = "Generazione PDF...";
         try {
-            buildPdf(lastResult);
+            const cover = lastResult.entry.passed ? await loadJpeg(GOOD_JOB_IMG) : null;
+            buildPdf(lastResult, cover);
         } finally {
             btn.disabled = false;
             btn.textContent = "Scarica PDF del riepilogo";
         }
     }
 
-    function buildPdf(r) {
+    // Pagina iniziale a sorpresa per gli esami superati.
+    function drawCover(doc, cover) {
+        const maxW = 180;
+        const maxH = 267;
+        let w = maxW;
+        let h = (cover.h / cover.w) * w;
+        if (h > maxH) {
+            h = maxH;
+            w = (cover.w / cover.h) * h;
+        }
+        const x = (210 - w) / 2;
+        const top = (297 - h) / 2;
+        doc.addImage(cover.data, "JPEG", x, top, w, h);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(60);
+        doc.setLineWidth(1.2);
+        doc.setDrawColor(70, 45, 0);
+        doc.setTextColor(255, 215, 64);
+        doc.text("GOOD JOB!", 105, top + h * 0.115, { align: "center", renderingMode: "fillThenStroke" });
+        doc.addPage();
+    }
+
+    function buildPdf(r, cover) {
         const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
         const M = 15;
         const W = 210 - 2 * M;
@@ -599,6 +642,8 @@
         const blocks = (list, indent = 0) => {
             for (const b of list) write(b.p, { size: 9.5, indent });
         };
+
+        if (cover) drawCover(doc, cover);
 
         const e = r.entry;
         write("Security+ SY0-801 - Simulazione d'esame", { size: 18, style: "bold", color: [0, 102, 102] });
