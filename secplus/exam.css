@@ -274,3 +274,12 @@ body {
 #history-table tbody tr {
     cursor: pointer;
 }
+
+.home-cover {
+    display: block;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto 1.25rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
