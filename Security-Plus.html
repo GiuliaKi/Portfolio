@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+    <title>Security+ SY0-801 - Simulazione d'esame</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="secplus/exam.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-info bg-dark">
+        <a class="navbar-brand" href="https://giuliaki.github.io/Portfolio/#" style="color: #008080;">Giulia Cappai</a>
+        <a class="navbar-brand" href="https://giuliaki.github.io/Portfolio/Progetti.html" style="color: #008080;">Progetti</a>
+        <a class="navbar-brand" href="https://giuliaki.github.io/Portfolio/AZ-104.html" style="color: #008080;">AZ-104</a>
+        <a class="navbar-brand" href="https://giuliaki.github.io/Portfolio/Security-Plus.html" style="color: #008080;">Security+</a>
+        <a class="navbar-brand ml-auto" href="https://giuliaki.github.io/Portfolio/ContattiB.html" style="color: #008080;">Contatti</a>
+    </nav>
+
+    <main class="container my-4">
+
+        <!-- Home: regole, avvio, storico -->
+        <section id="view-home">
+            <h1 class="az-title">Security+ SY0-801 &middot; Simulazione d'esame</h1>
+            <p class="lead">CompTIA Security+ &mdash; aula d'esame con domande dai test pratici e dal libro di testo.</p>
+
+            <div id="resume-box" class="az-card az-warning" hidden>
+                <p class="mb-2"><b>Hai un test in corso.</b> <span id="resume-info"></span></p>
+                <button id="btn-resume" class="btn btn-az">Riprendi il test</button>
+                <button id="btn-discard" class="btn btn-outline-secondary ml-2">Abbandona</button>
+            </div>
+
+            <div class="az-card">
+                <h2 class="h5">Esame completo</h2>
+                <ul class="mb-3">
+                    <li><b>90 domande</b> di tutti i domini, scelte a caso a ogni nuovo test, una alla volta.</li>
+                    <li>Domande per dominio in proporzione ai pesi dell'esame reale (<span id="quota-info"></span>).</li>
+                    <li><b>90 minuti</b>: allo scadere il test termina automaticamente.</li>
+                    <li>Punteggio da <b>100 a 900</b>: superamento a <b>750</b>, cioè circa l'81% di risposte corrette. Le domande a scelta multipla valgono solo se tutte le scelte sono corrette.</li>
+                    <li>Puoi tornare indietro e segnare le domande da rivedere prima di consegnare.</li>
+                </ul>
+                <p class="text-muted small mb-3" id="bank-info"></p>
+                <button id="btn-start" class="btn btn-az btn-lg">Inizia esame completo</button>
+            </div>
+
+            <div class="az-card">
+                <h2 class="h5">Test per dominio</h2>
+                <p class="mb-3">Domande di <b>un solo dominio</b>, scelte a caso, con le stesse regole di punteggio. I risultati hanno uno storico separato.</p>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="domain-select" class="small font-weight-bold">Dominio</label>
+                        <select id="domain-select" class="form-control"></select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <span class="small font-weight-bold d-block mb-1">Formato</span>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="domain-format" id="format-short" value="short" checked>
+                            <label class="form-check-label" for="format-short">30 domande &middot; 30 minuti</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="domain-format" id="format-long" value="long">
+                            <label class="form-check-label" for="format-long">60 domande &middot; 60 minuti</label>
+                        </div>
+                        <p id="format-note" class="small text-muted mb-0 mt-1" hidden></p>
+                    </div>
+                </div>
+                <button id="btn-start-domain" class="btn btn-az btn-lg">Inizia test per dominio</button>
+            </div>
+
+            <div class="az-card">
+                <h2 class="h5">Storico esami completi</h2>
+                <p id="history-empty" class="text-muted mb-0">Nessun esame completo svolto su questo browser.</p>
+                <div id="history-trend-wrap" class="chart-wrap mb-3" hidden><canvas id="history-trend"></canvas></div>
+                <div class="table-responsive">
+                    <table id="history-table" class="table table-hover table-sm mb-0" hidden>
+                        <thead><tr><th>Data e ora</th><th>Punteggio</th><th>Corrette</th><th>Sbagliate</th><th>Durata</th><th>Esito</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="az-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0">Storico test per dominio</h2>
+                    <select id="domain-history-filter" class="form-control form-control-sm w-auto"></select>
+                </div>
+                <p id="domain-history-empty" class="text-muted mb-0">Nessun test per dominio svolto su questo browser.</p>
+                <p id="domain-trend-hint" class="text-muted small mb-2" hidden>Scegli un dominio per vedere l'andamento nel tempo.</p>
+                <div id="domain-trend-wrap" class="chart-wrap mb-3" hidden><canvas id="domain-trend"></canvas></div>
+                <div class="table-responsive">
+                    <table id="domain-history-table" class="table table-hover table-sm mb-0" hidden>
+                        <thead><tr><th>Data e ora</th><th>Dominio</th><th>Formato</th><th>Punteggio</th><th>Corrette</th><th>Sbagliate</th><th>Durata</th><th>Esito</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Gli storici sono salvati nel browser (localStorage): restano su questo dispositivo.</p>
+            </div>
+        </section>
+
+        <!-- Esame -->
+        <section id="view-exam" hidden>
+            <div class="exam-bar">
+                <span id="exam-progress" class="font-weight-bold"></span>
+                <span id="exam-timer" class="exam-timer" title="Tempo rimanente"></span>
+            </div>
+
+            <div class="az-card">
+                <div id="exam-stem" class="exam-stem"></div>
+                <div id="exam-hint" class="exam-hint" hidden></div>
+                <div id="exam-options" class="exam-options"></div>
+            </div>
+
+            <div class="exam-actions">
+                <button id="btn-prev" class="btn btn-outline-secondary">&larr; Precedente</button>
+                <button id="btn-flag" class="btn btn-outline-warning">Segna per revisione</button>
+                <button id="btn-next" class="btn btn-az">Successiva &rarr;</button>
+            </div>
+
+            <div class="az-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small text-muted">
+                        <span class="legend legend-answered"></span> risposta data
+                        <span class="legend legend-flagged ml-2"></span> da rivedere
+                    </span>
+                    <button id="btn-finish" class="btn btn-sm btn-outline-danger">Termina test</button>
+                </div>
+                <div id="exam-nav" class="exam-nav"></div>
+            </div>
+        </section>
+
+        <!-- Risultati del test appena svolto -->
+        <section id="view-results" hidden>
+            <h1 class="az-title">Risultati</h1>
+            <div id="results-timeup" class="az-card az-warning" hidden>Tempo scaduto: il test è stato consegnato automaticamente.</div>
+            <div id="results-summary"></div>
+            <div class="az-card">
+                <h2 class="h5" id="results-chart-title">Risultati per dominio</h2>
+                <div class="chart-wrap"><canvas id="results-chart"></canvas></div>
+                <div id="results-domains"></div>
+            </div>
+            <div class="results-actions">
+                <button id="btn-pdf" class="btn btn-az">Scarica PDF del riepilogo</button>
+                <button id="btn-new" class="btn btn-outline-secondary">Torna all'inizio</button>
+                <label class="ml-auto mb-0"><input type="checkbox" id="only-wrong"> Mostra solo errori e senza risposta</label>
+            </div>
+            <div id="results-review"></div>
+        </section>
+
+        <!-- Dettaglio di un test dello storico -->
+        <section id="view-history-detail" hidden>
+            <button id="btn-back-home" class="btn btn-link pl-0">&larr; Torna allo storico</button>
+            <h1 class="az-title" id="detail-title"></h1>
+            <div id="detail-summary"></div>
+            <div class="az-card">
+                <h2 class="h5" id="detail-chart-title">Risultati per dominio</h2>
+                <div class="chart-wrap"><canvas id="detail-chart"></canvas></div>
+                <div id="detail-domains"></div>
+            </div>
+            <button id="btn-delete-entry" class="btn btn-sm btn-outline-danger">Elimina questo risultato</button>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="secplus/data/questions.js"></script>
+    <script src="secplus/exam.js"></script>
+</body>
+</html>
